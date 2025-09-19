@@ -1,0 +1,181 @@
+<section class="journey-section" id="journey">
+  <!-- Cloud background -->
+  <img src="imgs/bigcloud.png" alt="Cloud Top" class="journey-cloud">
+
+  <!-- Decorative icons -->
+  <img src="imgs/sun-remove.png" class="journey-icon journey-sun" alt="Sun Icon">
+  <img src="imgs/birdremove.png" class="journey-icon journey-bird" alt="Bird Icon">
+
+  <!-- Left side -->
+  <div class="journey-form">
+    <h2>Ready to Begin Your Child’s Journey?</h2>
+    <img src="imgs/smalllogo.png" alt="divider icon" class="journey-divider">
+
+    <h3 class="journey-text">
+      We’re here to guide your family every step of the way. Whether it’s building
+      communication, improving behavior, or fostering independence, our team is
+      ready to help your child thrive.
+    </h3>
+
+    <!-- Buttons -->
+    <div class="journey-btn-group">
+      <a href="#" class="journey-btn journey-btn-filled">Schedule a Consultation</a>
+      <a href="tel:(800)123-4567" class="journey-btn journey-btn-outline">Call us at (800) 123–4567</a>
+    </div>
+  </div>
+
+  <!-- Right side -->
+  <div class="journey-image">
+    <img src="imgs/contactusimg.png" alt="Kids Illustration">
+  </div>
+</section>
+
+<style>
+/* Section */
+.journey-section {
+  position: relative;
+  background-color: #A5DEE480;
+  padding: 140px 20px 60px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Cloud background */
+.journey-cloud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  z-index: 0;
+}
+
+/* Icons */
+.journey-icon {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.journey-sun {
+  top: 220px;
+  right: 30px;
+  width: 100px;
+}
+.journey-bird {
+  top: 160px;
+  left: 55%;
+  width: 70px;
+}
+
+/* Form */
+.journey-form {
+  margin-left: 50px;
+  flex: 1 1 450px;
+  max-width: 550px;
+  position: relative;
+  z-index: 2;
+}
+
+.journey-form h2 {
+  font-family: 'Sniglet', cursive;
+  font-size: 40px;
+  font-weight: 400;
+  color: #000;
+  margin-bottom: 10px;
+  text-align: left;
+}
+
+.journey-divider {
+  height: 40px;
+  margin: -15px 0 20px 0;
+  display: block;
+}
+
+.journey-text {
+  font-family: 'Lato', sans-serif;
+  font-size: 16px;
+  font-weight: 300;
+  color: #000;
+  margin: 0 0 30px;
+  text-align: left;
+}
+
+/* Buttons */
+.journey-btn-group {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.journey-btn {
+  display: inline-block;
+  padding: 12px 28px;
+  font-family: 'Lato', sans-serif;
+  font-size: 16px;
+  border-radius: 999px;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+/* Filled */
+.journey-btn-filled {
+  background-color: #c9a0dc;
+  color: #fff;
+  border: 2px solid #c9a0dc;
+}
+.journey-btn-filled:hover {
+  background-color: #b289c9;
+  border-color: #b289c9;
+}
+
+/* Outline */
+.journey-btn-outline {
+  background-color: transparent;
+  color: #c9a0dc;
+  border: 2px solid #c9a0dc;
+}
+.journey-btn-outline:hover {
+  background-color: #c9a0dc;
+  color: #fff;
+}
+
+/* Right image */
+.journey-image {
+  flex: 1 1 350px;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+}
+.journey-image img {
+  margin-top: 100px;
+  max-width: 560px;
+  height: auto;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+  .journey-sun { width: 70px; top: 180px; right: 20px; }
+  .journey-bird { width: 50px; top: 130px; left: 60%; }
+  .journey-image img { max-width: 420px; }
+}
+
+@media (max-width: 768px) {
+  .journey-section { flex-direction: column; text-align: center; padding-top: 100px; }
+  .journey-form h2, .journey-text { text-align: center; }
+  .journey-image img { margin-top: 40px; max-width: 350px; }
+  .journey-btn-group { justify-content: center; }
+}
+
+@media (max-width: 480px) {
+  .journey-form h2 { font-size: 28px; }
+  .journey-text { font-size: 14px; }
+  .journey-btn { font-size: 14px; padding: 10px 22px; }
+  .journey-image img { max-width: 280px; }
+  .journey-sun { width: 50px; top: 140px; right: 10px; }
+  .journey-bird { width: 35px; top: 100px; left: 65%; }
+}
+</style>

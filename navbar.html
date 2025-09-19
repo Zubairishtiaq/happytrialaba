@@ -1,0 +1,445 @@
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Sniglet:wght@400&display=swap" rel="stylesheet">
+ <style>
+  /* ================= Top Bar ================= */
+  .top-bar {
+    background-color: #ffb997;
+    font-size: 15px;
+    padding: 17px 0;
+  }
+  .top-bar a {
+    color: #000000 !important;
+    text-decoration: none;
+    margin-left: 20px;
+  }
+  .top-bar i {
+    margin-right: 6px;
+  }
+  .top-bar .phone-text {
+  color: #000000;   /* now phone text is black */
+}
+  /* ================= Navbar ================= */
+  .navbar {
+    background-color: #fff;
+  }
+  .navbar-nav .nav-link {
+    font-weight: 500;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-decoration: none !important;
+    transition: none;
+  }
+
+  /* Navbar icon colors */
+  .nav-home { color: #c7a9e6 !important; }
+  .nav-about { color: #ffb997; }
+  .nav-team { color: #a5dee4; }
+  .nav-faq { color: #b8e986; }
+  .nav-insurance { color: #a5dee4; }
+  .nav-contact { color: #ffa07a; }
+
+  /* ================= Hero ================= */
+  .hero-section {
+    width: 100%;
+    overflow: hidden;
+  }
+  .hero-img {
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+  }
+
+  .logo-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 15px;
+  }
+  .cloud-img {
+    margin-top: -10px;
+  }
+
+  /* ================= Success Metrics ================= */
+  .success-metrics h2 {
+    font-family: 'Sniglet';
+    font-weight: 400;
+    font-size: 36px;
+    line-height: 1.4;
+  }
+
+  /* Cloud background shapes */
+  .cloud-icon {
+    position: relative;
+    width: 120px;
+    height: 80px;
+    margin: 0 auto;
+    border-radius: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    color: #fff;
+  }
+  .cloud-icon::before,
+  .cloud-icon::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+  }
+  .cloud-icon::before {
+    width: 60px;
+    height: 60px;
+    left: -30px;
+    top: 10px;
+  }
+  .cloud-icon::after {
+    width: 80px;
+    height: 80px;
+    right: -40px;
+    top: -10px;
+  }
+
+  /* Cloud colors */
+  .cloud-icon.text-teal,
+  .cloud-icon.text-teal::before,
+  .cloud-icon.text-teal::after { background-color: #5dcad1; }
+
+  .cloud-icon.text-orange,
+  .cloud-icon.text-orange::before,
+  .cloud-icon.text-orange::after { background-color: #FF7F50; }
+
+  .cloud-icon.text-purple,
+  .cloud-icon.text-purple::before,
+  .cloud-icon.text-purple::after { background-color: #A88AE1; }
+
+  .cloud-icon.text-green,
+  .cloud-icon.text-green::before,
+  .cloud-icon.text-green::after { background-color: #6acb54; }
+
+  .metric-box h5 {
+    line-height: 30px;
+    font-family: sniglet;
+    font-weight: 400;
+    font-size: 18px;
+    margin-top: 15px;
+  }
+  .metric-box p {
+    font-family: lato;
+    font-weight: 300;
+    font-size: 16px;
+    color: #555;
+    margin-top: 10px;
+  }
+
+  /* ================= Core Services ================= */
+  .core-services h2 {
+    font-weight: 700;
+    font-size: 32px;
+  }
+
+  .services-wrapper {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    align-items: center;
+    justify-items: center;
+  }
+  .service-card {
+    padding: 20px;
+    border-radius: 12px;
+    color: #000;
+    font-size: 14px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    max-width: 300px;
+  }
+  .service-card h5 {
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .service-card a {
+    display: inline-block;
+    margin-top: 10px;
+    font-weight: 600;
+    color: #000;
+    text-decoration: none;
+  }
+
+  /* Service card colors */
+  .bg-orange { background: #FFB48A; }
+  .bg-purple { background: #C9A6F5; }
+  .bg-green { background: #B4E28D; }
+  .bg-teal { background: #8ADAE2; }
+
+  /* Center image */
+  .service-image {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .circle {
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    border: 4px dashed #444;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ================= Footer ================= */
+  footer {
+    background-color: #333;
+    color: #fff;
+    padding: 30px 0;
+    text-align: center;
+  }
+
+  /* ================= Responsive ================= */
+  @media (max-width: 991px) {
+  .top-bar {
+    font-size: 14px;
+    text-align: center;
+    padding: 10px 0; /* tighter spacing for mobile */
+  }
+
+  .top-bar .container {
+    justify-content: center !important;
+  }
+
+  .top-bar div {
+    display: flex;
+    flex-wrap: wrap;       /* allows icons/text to wrap to next line if needed */
+    justify-content: center;
+    gap: 10px;             /* spacing between items */
+  }
+
+  .top-bar a,
+  .top-bar span {
+    display: flex;
+    align-items: center;
+    color: #000 !important;
+    font-size: 14px;
+  }
+
+  .top-bar i {
+    margin-right: 5px;
+  }
+    .navbar-nav {
+      text-align: center;
+    }
+  }
+  @media (max-width: 992px) {
+    .services-wrapper {
+      grid-template-columns: 1fr;
+    }
+    .service-image {
+      grid-column: 1;
+      grid-row: auto;
+      margin: 20px 0;
+    }
+    .circle {
+      width: 220px;
+      height: 220px;
+      margin: auto;
+    }
+  }
+  @media (max-width: 767px) {
+    .success-metrics h2 {
+      font-size: 22px;
+    }
+    .cloud-icon {
+      width: 90px;
+      height: 60px;
+      font-size: 28px;
+    }
+  }
+  .section-divider-img {
+  width: 50px;   /* adjust size */
+  height: auto;
+  display: inline-block;
+  margin-top: -26px;
+}
+.divider .line {
+  flex: 1;
+  height: 2px;
+  background-color: #00000080; /* line color */
+  max-width: 35px; /* make line small */
+}
+/* ====== Services Section Styles ====== */
+.services-section {
+  padding: 40px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.services-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+  position: relative;
+  max-width: 1067px;
+  width: 100%;
+}
+
+/* Card Styling */
+.services-container .card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 14px;
+  color: #333;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.services-container .card h3 {
+  font-family: 'Sniglet', cursive;
+  margin: 0 0 12px 0;
+  font-size: 18px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.services-container .card p {
+  font-family: 'Lato', sans-serif;
+  font-weight: 300;
+  margin: 0 0 14px 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.services-container .card a {
+  font-size: 14px;
+  color: #000;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Colors */
+.services-container .orange { background: #fcae89; }
+.services-container .blue { background: #9fd9e4; padding-left: 175px; }
+.services-container .purple { background: #bca5e1; }
+.services-container .green { background: #b4e59b; }
+
+/* Custom offsets for desktop */
+.services-container .school-consult { padding-left: 210px; }
+.services-container .behavior-plan { padding-left: 175px; }
+
+/* Center Image (desktop version) */
+.center-image-desktop {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 400px;
+  height: 400px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px dashed #555;
+  z-index: 2;
+  background: #fff;
+}
+
+.center-image-desktop img,
+.center-image-mobile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+/* Center Image (mobile version, hidden by default) */
+.center-image-mobile {
+  display: none;
+  justify-content: center;
+  align-items: center;
+  margin: 20px auto;
+  width: 250px;
+  height: 250px;
+  border-radius: 50%;
+  border: 3px dashed #555;
+  overflow: hidden;
+  background: #fff;
+}
+
+/* Responsive */
+@media(max-width: 950px) {
+  .services-container {
+    grid-template-columns: 1fr;
+  }
+
+  /* Hide desktop image */
+  .center-image-desktop {
+    display: none;
+  }
+
+  /* Show mobile image */
+  .center-image-mobile {
+    display: flex;
+  }
+
+  /* Reset offsets for small screens */
+  .services-container .blue,
+  .services-container .school-consult,
+  .services-container .behavior-plan {
+    padding-left: 25px !important;
+    text-align: left !important;
+  }
+}
+
+  </style>
+   <!-- Top Contact Bar -->
+  <div class="top-bar">
+    <div class="container d-flex justify-content-end align-items-center flex-wrap">
+      <div>
+        <span class="phone-text"><i class="fas fa-phone"></i> (800) 123-4567</span>
+        <a href="mailto:info@happytrailaba.com"><i class="fas fa-envelope"></i> info@happytrailaba.com</a>
+        <a href="#"><i class="fab fa-facebook"></i> Facebook</a>
+        <a href="#"><i class="fas fa-user"></i> LOGIN</a>
+      </div>
+    </div>
+  </div>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <!-- Logo -->
+      <a class="navbar-brand" href="#">
+        <div class="logo-wrapper">
+          <img src="imgs/logo2.png" alt="Happy Trail Logo" height="60">
+          <img src="imgs/navbarbottomcloud.png" alt="Happy Trail Logo" class="cloud-img">
+        </div>
+      </a>
+
+      <!-- Mobile toggle -->
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <!-- Menu -->
+      <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+        <ul class="navbar-nav gap-lg-4">
+          <li class="nav-item"><a class="nav-link nav-home active" href="#"><i class="fas fa-home"></i> Home</a></li>
+          <li class="nav-item"><a class="nav-link nav-about" href="#"><i class="fas fa-hand-peace"></i> About us</a></li>
+          <li class="nav-item"><a class="nav-link nav-team" href="#"><i class="fas fa-users"></i> Our Team</a></li>
+          <li class="nav-item"><a class="nav-link nav-faq" href="#"><i class="fas fa-question-circle"></i> FAQ</a></li>
+          <li class="nav-item"><a class="nav-link nav-insurance" href="#"><i class="fas fa-briefcase"></i> Insurance</a></li>
+          <li class="nav-item"><a class="nav-link nav-contact" href="#"><i class="fas fa-book"></i> Contact us</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>

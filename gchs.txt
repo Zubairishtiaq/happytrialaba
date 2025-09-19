@@ -1,0 +1,971 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Status;
+use App\Models\Patient;
+use App\Models\TherapyClinicalExam;
+use App\Models\TherapyType;
+use App\Models\TherapyQuestion;
+use App\Models\Employee;
+use App\Models\TherapyPatientAssesment;
+use App\Models\TherapyPatientAnswers;
+use App\Models\TherapyPredefinedAnswer;
+use App\Models\RehabLabel;
+use App\Models\Ipd;
+use App\Models\User;
+use App\Models\IcuPatient;
+use App\Models\Department;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class PatientController extends Controller
+{
+    public function index(Request $request)
+    {
+        $user = Auth::user();
+        $patientStatuses = Status::where('details','patient_status_id')->get();
+        $patientTypes = Status::where('details','patient_type_id')->get();
+        $patientCategories = Status::where('details','patient_category_id')->get();
+        
+        $query = TherapyClinicalExam::query();
+        if ($request->filled('patient_type_id')) {
+            $query->where('patient_type_id', $request->patient_type_id);
+        }
+        if ($request->filled('patient_category_id')) {
+            $query->where('patient_category_id', $request->patient_category_id);
+        }
+        if ($request->filled('patient_status_id')) {
+            $query->where('patient_status_id', $request->patient_status_id);
+        }
+
+        if ($request->filled('datefrom') && $request->filled('dateto')) {
+            $query->whereBetween('visit_date', [$request->datefrom, $request->dateto]);
+        } elseif ($request->filled('datefrom')) {
+            $query->where('visit_date', '>=', $request->datefrom);
+        } elseif ($request->filled('dateto')) {
+            $query->where('visit_date', '<=', $request->dateto);
+        }
+        $query->where('employee_id',$user->employee_id)->with('patient');
+        
+        $patients = $query->latest()->get();
+        
+        return view('admin.patients.index', compact('patients','patientStatuses','patientTypes','patientCategories'));
+    }
+    
+    public function VisitedPatients(Request $request)
+    {
+        $user = Auth::user();
+        $patientStatuses = Status::where('details','patient_status_id')->get();
+        $patientTypes = Status::where('details','patient_type_id')->get();
+        $patientCategories = Status::where('details','patient_category_id')->get();
+        
+        $query = TherapyPatientAssesment::query();
+        if ($request->filled('patient_type_id')) {
+            $query->where('patient_type_id', $request->patient_type_id);
+        }
+        if ($request->filled('patient_category_id')) {
+            $query->where('patient_category_id', $request->patient_category_id);
+        }
+        if ($request->filled('patient_status_id')) {
+            $query->where('patient_status_id', $request->patient_status_id);
+        }
+        // Filter between datefrom and dateto
+        if ($request->filled('datefrom') && $request->filled('dateto')) {
+            $query->whereBetween('current_visit_date', [$request->datefrom, $request->dateto]);
+        } elseif ($request->filled('datefrom')) {
+            $query->where('current_visit_date', '>=', $request->datefrom);
+        } elseif ($request->filled('dateto')) {
+            $query->where('current_visit_date', '<=', $request->dateto);
+        }
+        $query->where('employee_id',$user->employee_id)->with('patient');
+
+        $patients = $query->where('assesment_of_id',46)->latest()->get();
+        
+        return view('admin.patients.visited_patients', compact('patients','patientStatuses','patientTypes','patientCategories'));
+    }
+    
+    public function create()
+    {
+        $patient = new Patient;
+        $genders = Status::where('details','gender_id')->get();
+        $patientCategories = Status::where('details','patient_category_id')->get();
+        $status = Status::where('details','status_type')->get();
+        $patientTypes = Status::where('details','patient_type_id')->get();
+        $patientStatuses = Status::where('details','patient_status_id')->get();
+        return view('admin.patients.create', compact('patient','genders','patientCategories','status','patientTypes','patientStatuses'));
+    }
+    
+    public function store(Request $request)
+    {
+        $patient = Patient::where('id', $request->id)->first();
+        $message = 'Patient is updated successfully';
+        
+        if (!$patient) {
+            $patient = new Patient;
+            $message = 'Patient is created successfully';
+        }
+    
+        $patient->PatientName = $request->PatientName;
+        $patient->phoneNo = $request->phoneNo;
+        $patient->MRNo = $request->MRNo;
+        $patient->Age = $request->Age;
+        $patient->Gender_id = $request->Gender_id;
+        $patient->patient_occupation = $request->patient_occupation;
+        $patient->save();
+    
+        $user = Auth::user();
+        $today = \Carbon\Carbon::today()->format('Y-m-d');
+        $existingExam = TherapyClinicalExam::where('employee_id', $user->employee_id)->where('patient_id', $patient->id)->where('visit_date',$today)->first();
+        
+        if ($existingExam) {
+            return redirect("/patients")->with('error', 'You have already entered this patient\'s clinical exam.');
+        }
+    
+        $therapyClinicalExam = new TherapyClinicalExam;
+        $therapyClinicalExam->employee_id = $user->employee_id;
+        $therapyClinicalExam->patient_id = $patient->id;
+        $therapyClinicalExam->patient_category_id = $request->patient_category_id;
+        $therapyClinicalExam->patient_type_id = $request->patient_type_id;
+        $therapyClinicalExam->patient_status_id = $request->patient_status_id;
+        $therapyClinicalExam->no_of_weeks = $request->no_of_weeks;
+        $therapyClinicalExam->save();
+    
+        return redirect("/patients")->with('feedback', $message);
+    }
+    
+    public function edit($patient_id, $therapyClinicalExam_id)
+    {
+        $clinicalPatientAssesment = TherapyPatientAssesment::where('clinical_exam_id', $therapyClinicalExam_id)->where('assesment_of_id',45)->latest()->first();
+     
+        if($clinicalPatientAssesment)
+        {
+            $assesmentQuestions = TherapyPatientAnswers::where('therapy_patient_assessment_id', $clinicalPatientAssesment->id)->pluck('question_id')->toArray();
+            $questions = TherapyQuestion::whereIn('id', $assesmentQuestions)->with('predefinedAnswers')->orderBy('order_no')->get();
+            $assesmentAnswers = TherapyPatientAnswers::where('therapy_patient_assessment_id', $clinicalPatientAssesment->id)->get();
+            
+            $patient = Patient::findOrFail($patient_id);
+            $therapyClinicalExam = TherapyClinicalExam::findOrFail($therapyClinicalExam_id);
+            
+            $genders = Status::where('details', 'gender_id')->get();
+            $patientCategories = Status::where('details', 'patient_category_id')->get();
+            $status = Status::where('details', 'status_type')->get();
+            $examinationTypes = Status::where('details', 'examination_type')->get();
+            $patientTypes = Status::where('details', 'patient_type_id')->get();
+            $patientStatuses = Status::where('details','patient_status_id')->get();
+    
+            return view('admin.patients.clinicalExamEdit', compact('clinicalPatientAssesment', 'questions', 'assesmentAnswers', 'patient', 'therapyClinicalExam', 'genders', 'patientCategories', 'status', 'patientTypes','examinationTypes','patientStatuses','questions'));
+        }
+        else{
+            $patient = Patient::findOrFail($patient_id);
+            $therapyClinicalExam = TherapyClinicalExam::findOrFail($therapyClinicalExam_id);
+            $genders = Status::where('details', 'gender_id')->get();
+            $patientCategories = Status::where('details', 'patient_category_id')->get();
+            $status = Status::where('details', 'status_type')->get();
+            $examinationTypes = Status::where('details', 'examination_type')->get();
+            $patientTypes = Status::where('details', 'patient_type_id')->get();
+            $patientStatuses = Status::where('details','patient_status_id')->get();
+            
+            $user = Auth::user();
+            $employee=Employee::where('id',$user->employee_id)->first();
+            
+            $questions=  TherapyQuestion::query();
+            
+                if($employee->department_id)
+                {
+                   $questions=$questions->where('DepartmentID',$employee->departmentid);
+                }
+                $questions=$questions->where('question_of',45);
+          
+            $questions= $questions->whereDoesntHave('conditionalQuestionAnswer')->with('predefinedAnswers')->orderBy('order_no')->get();
+    
+            return view('admin.patients.edit', compact('patient', 'therapyClinicalExam', 'genders', 'patientCategories', 'status', 'patientTypes','examinationTypes','patientStatuses','questions'));
+        }
+    }
+    
+    public function update(Request $request, $patient_id, $therapyClinicalExam_id)
+    {
+        $patient = Patient::where('id', $patient_id)->first();
+        $message = 'Clinical Examination Added Successfully!';
+        if (!$patient) {
+            return redirect('/patients')->with('error', 'Patient not found');
+        }
+    
+        $patient->PatientName = $request->PatientName;
+        $patient->phoneNo = $request->phoneNo;
+        $patient->MRNo = $request->MRNo;
+        $patient->Age = $request->Age;
+        $patient->Gender_id = $request->Gender_id;
+        $patient->patient_occupation = $request->patient_occupation;
+        $patient->save();
+
+        $therapyClinicalExam = TherapyClinicalExam::where('id', $therapyClinicalExam_id)->first();
+        
+        if (!$therapyClinicalExam) {
+            return redirect('/patients')->with('error', 'Clinical Exam details not found');
+        }
+    
+        $user = Auth::user();
+        $employeeData = Employee::where('id',$user->employee_id)->first();
+        
+        $therapyClinicalExam->employee_id = $user->employee_id;
+        $therapyClinicalExam->patient_id = $patient_id;
+        $therapyClinicalExam->patient_category_id = $request->patient_category_id;
+        $therapyClinicalExam->patient_status_id = $request->patient_status_id;
+        $therapyClinicalExam->patient_type_id = $request->patient_type_id;
+        $therapyClinicalExam->examination_type_id = $request->examination_type_id;
+        $therapyClinicalExam->no_of_sessions = $request->no_of_sessions;
+        $therapyClinicalExam->no_of_weeks = $request->no_of_weeks;
+        $therapyClinicalExam->visit_date = $request->visit_date;
+        $therapyClinicalExam->save();
+        
+            if ($file = $request->file('file_path')) 
+            {              
+                $name = time().$file->getClientOriginalName();
+                $file->move('storage/assets/images/assesmentFiles',$name);           
+                $file_path= $name;
+            }
+            $assessment = TherapyPatientAssesment::create([
+                'clinical_exam_id' =>$request->therapyClinicalExam_id,
+                'assessment_date' => $request->visit_date??date('Y-m-d'),
+                'department_id' => $employeeData->departmentid,
+                'employee_id' => $employeeData->id,
+                'patient_id' => $patient->id,
+                'patient_type_id' => $request->patient_type_id,
+                'patient_category_id' => $request->patient_category_id,
+                'patient_status_id' => $request->patient_status_id,
+                'progress_report_id' => $request->examination_type_id,
+                'assesment_of_id' => 45,
+                'created_by' => Auth::user()->id,
+                'updated_by' => Auth::user()->id,
+            ]);
+
+            foreach ($request->all() as $key => $value) {
+                if (str_starts_with($key, 'question_') && !str_contains($key, '_text_')) {
+                    $question_id = str_replace('question_', '', $key);
+                    $question = TherapyQuestion::find($question_id);
+                    if (is_array($value)) {
+                        $answer_details = [];
+                        foreach ($value as $answer_id) {
+                            $answer_text = TherapyPredefinedAnswer::where('id', $answer_id)->value('AnswerText') ?? '';
+                            $text_key = "question_{$question_id}_text_{$answer_id}";
+                            $extra_text = $request->input($text_key, '');
+                            $answer_details[] = "{$answer_text}:{$extra_text}";
+                        }
+                        TherapyPatientAnswers::create([
+                            'therapy_patient_assessment_id' => $assessment->id,
+                            'question_id' => $question_id,
+                            'question_text' => $question->QuestionText ?? null,
+                            'question_type' => $question->QuestionTypeID ?? null,
+                            'answer_id' => json_encode($value),
+                            'answer_text' => json_encode($answer_details),
+                        ]);
+                    } elseif (is_numeric($value)) {
+                        $answer_text = TherapyPredefinedAnswer::where('id', $value)->value('AnswerText');
+                        TherapyPatientAnswers::create([
+                            'therapy_patient_assessment_id' => $assessment->id,
+                            'question_id' => $question_id,
+                            'question_text' => $question->QuestionText ?? null,
+                            'question_type' => $question->QuestionTypeID ?? null,
+                            'answer_id' => $value,
+                            'answer_text' => $answer_text,
+                        ]);
+                    } else {
+                        TherapyPatientAnswers::create([
+                            'therapy_patient_assessment_id' => $assessment->id,
+                            'question_id' => $question_id,
+                            'question_text' => $question->QuestionText ?? null,
+                            'question_type' => $question->QuestionTypeID ?? null,
+                            'answer_id' => null,
+                            'answer_text' => $value,
+                        ]);
+                    }
+                }
+            }
+        return redirect('/patients')->with('feedback', $message);
+    }
+    
+    public function editClinicalExam($patient_id, $therapyClinicalExam_id)
+    {
+        $clinicalPatientAssesment = TherapyPatientAssesment::where('clinical_exam_id', $therapyClinicalExam_id)->where('assesment_of_id',45)->latest()->first();
+ 
+        $assesmentQuestions = TherapyPatientAnswers::where('therapy_patient_assessment_id', $clinicalPatientAssesment->id)->pluck('question_id')->toArray();
+        $questions = TherapyQuestion::whereIn('id', $assesmentQuestions)->with('predefinedAnswers')->orderBy('order_no')->get();
+        $assesmentAnswers = TherapyPatientAnswers::where('therapy_patient_assessment_id', $clinicalPatientAssesment->id)->get();
+        
+        $patient = Patient::findOrFail($patient_id);
+        $therapyClinicalExam = TherapyClinicalExam::findOrFail($therapyClinicalExam_id);
+        
+        $genders = Status::where('details', 'gender_id')->get();
+        $patientCategories = Status::where('details', 'patient_category_id')->get();
+        $status = Status::where('details', 'status_type')->get();
+        $examinationTypes = Status::where('details', 'examination_type')->get();
+        $patientTypes = Status::where('details', 'patient_type_id')->get();
+        $patientStatuses = Status::where('details','patient_status_id')->get();
+
+        return view('admin.patients.clinicalExamEdit', compact('clinicalPatientAssesment', 'questions', 'assesmentAnswers', 'patient', 'therapyClinicalExam', 'genders', 'patientCategories', 'status', 'patientTypes','examinationTypes','patientStatuses','questions'));
+    }
+    
+    // public function updateClinicalExamination(Request $request, $id, $patient_id, $therapyClinicalExam_id)
+    // {
+    //     $patient = Patient::where('MRNo', $request->MRNo)->first();
+    //     if (!$patient) {
+    //         $patient = new Patient;
+    //     }
+    
+    //     $patient->PatientName = $request->PatientName;
+    //     $patient->phoneNo = $request->phoneNo;
+    //     $patient->MRNo = $request->MRNo;
+    //     $patient->Age = $request->Age;
+    //     $patient->Gender_id = $request->Gender_id;
+    //     $patient->patient_occupation = $request->patient_occupation;
+    //     $patient->save();
+        
+    //     $therapyClinicalExam = TherapyClinicalExam::where('id', $therapyClinicalExam_id)->first();
+    
+    //     if (!$therapyClinicalExam) {
+    //         return redirect('/patients')->with('error', 'Clinical Exam details not found');
+    //     }
+    //     $user = Auth::user();
+    //     $employeeData = Employee::where('id',$user->employee_id)->first();
+        
+    //     $therapyClinicalExam->employee_id = $user->employee_id;
+    //     $therapyClinicalExam->patient_id = $patient_id;
+    //     $therapyClinicalExam->patient_category_id = $request->patient_category_id;
+    //     $therapyClinicalExam->patient_status_id = $request->patient_status_id;
+    //     $therapyClinicalExam->patient_type_id = $request->patient_type_id;
+    //     $therapyClinicalExam->examination_type_id = $request->examination_type_id;
+    //     $therapyClinicalExam->no_of_sessions = $request->no_of_sessions;
+    //     $therapyClinicalExam->no_of_weeks = $request->no_of_weeks;
+    //     $therapyClinicalExam->visit_date = $request->visit_date;
+    //     $therapyClinicalExam->save();
+        
+    //     $assessment = TherapyPatientAssesment::create([
+    //         'clinical_exam_id' => $therapyClinicalExam_id,
+    //         'assessment_date' => $request->visit_date ?? date('Y-m-d'),
+    //         'department_id' => $employeeData->departmentid,
+    //         'employee_id' => $employeeData->id,
+    //         'patient_id' => $patient->id,
+    //         'patient_type_id' => $request->patient_type_id,
+    //         'patient_category_id' => $request->patient_category_id,
+    //         'patient_status_id' => $request->patient_status_id,
+    //         'progress_report_id' => $request->examination_type_id,
+    //         'assesment_of_id' => 45,
+    //         'created_by' => Auth::user()->id,
+    //         'updated_by' => Auth::user()->id,
+    //     ]);
+    //     foreach ($request->all() as $key => $value) {
+    //         if (str_starts_with($key, 'question_') && !str_contains($key, '_text_')) {
+    //             $question_id = str_replace('question_', '', $key);
+    //             $question = TherapyQuestion::find($question_id);
+    
+    //             if (is_array($value)) {
+    //                 $answer_details = [];
+    //                 foreach ($value as $answer_id) {
+    //                     $answer_text = TherapyPredefinedAnswer::where('id', $answer_id)->value('AnswerText') ?? '';
+    //                     $text_key = "question_{$question_id}_text_{$answer_id}";
+    //                     $extra_text = $request->input($text_key, '');
+    //                     $answer_details[] = "{$answer_text}:{$extra_text}";
+    //                 }
+    //                 TherapyPatientAnswers::create([
+    //                     'therapy_patient_assessment_id' => $assessment->id,
+    //                     'question_id' => $question_id,
+    //                     'question_text' => $question->QuestionText ?? null,
+    //                     'question_type' => $question->QuestionTypeID ?? null,
+    //                     'answer_id' => json_encode($value),
+    //                     'answer_text' => json_encode($answer_details),
+    //                 ]);
+    //             } elseif (is_numeric($value)) {
+    //                 $answer_text = TherapyPredefinedAnswer::where('id', $value)->value('AnswerText');
+    //                 TherapyPatientAnswers::create([
+    //                     'therapy_patient_assessment_id' => $assessment->id,
+    //                     'question_id' => $question_id,
+    //                     'question_text' => $question->QuestionText ?? null,
+    //                     'question_type' => $question->QuestionTypeID ?? null,
+    //                     'answer_id' => $value,
+    //                     'answer_text' => $answer_text,
+    //                 ]);
+    //             } else {
+    //                 TherapyPatientAnswers::create([
+    //                     'therapy_patient_assessment_id' => $assessment->id,
+    //                     'question_id' => $question_id,
+    //                     'question_text' => $question->QuestionText ?? null,
+    //                     'question_type' => $question->QuestionTypeID ?? null,
+    //                     'answer_id' => null,
+    //                     'answer_text' => $value,
+    //                 ]);
+    //             }
+    //         }
+    //     }
+    //     return redirect('/patients')->with('feedback', 'Clinical Exam Updated Successfully.');
+    // }
+    
+    public function updateClinicalExamination(Request $request, $id, $patient_id, $therapyClinicalExam_id)
+    {
+        // ✅ Find or create patient
+        $patient = Patient::where('MRNo', $request->MRNo)->first();
+        if (!$patient) {
+            $patient = new Patient;
+        }
+    
+        $patient->PatientName = $request->PatientName;
+        $patient->phoneNo = $request->phoneNo;
+        $patient->MRNo = $request->MRNo;
+        $patient->Age = $request->Age;
+        $patient->Gender_id = $request->Gender_id;
+        $patient->patient_occupation = $request->patient_occupation;
+        $patient->save();
+    
+        // ✅ Clinical Exam
+        $therapyClinicalExam = TherapyClinicalExam::find($therapyClinicalExam_id);
+        if (!$therapyClinicalExam) {
+            return redirect('/patients')->with('error', 'Clinical Exam details not found');
+        }
+    
+        $user = Auth::user();
+        $employeeData = Employee::where('id', $user->employee_id)->first();
+    
+        $therapyClinicalExam->employee_id = $user->employee_id;
+        $therapyClinicalExam->patient_id = $patient_id;
+        $therapyClinicalExam->patient_category_id = $request->patient_category_id;
+        $therapyClinicalExam->patient_status_id = $request->patient_status_id;
+        $therapyClinicalExam->patient_type_id = $request->patient_type_id;
+        $therapyClinicalExam->examination_type_id = $request->examination_type_id;
+        $therapyClinicalExam->no_of_sessions = $request->no_of_sessions;
+        $therapyClinicalExam->no_of_weeks = $request->no_of_weeks;
+        $therapyClinicalExam->visit_date = $request->visit_date;
+        $therapyClinicalExam->save();
+    
+        $today = date('Y-m-d');
+
+        $assessment = TherapyPatientAssesment::where('clinical_exam_id', $therapyClinicalExam_id)->where('assesment_of_id', 45)->whereDate('assessment_date', $today)->latest('id')->first();
+
+        if ($assessment) {
+            $assessment->update([
+                'department_id' => $employeeData->departmentid,
+                'employee_id' => $employeeData->id,
+                'patient_id' => $patient->id,
+                'patient_type_id' => $request->patient_type_id,
+                'patient_category_id' => $request->patient_category_id,
+                'patient_status_id' => $request->patient_status_id,
+                'progress_report_id' => $request->examination_type_id,
+                'updated_by' => Auth::id(),
+            ]);
+        } else {
+            
+            $assessment = TherapyPatientAssesment::create([
+                'clinical_exam_id' => $therapyClinicalExam_id,
+                'assessment_date' => $request->visit_date ?? date('Y-m-d'),
+                'department_id' => $employeeData->departmentid,
+                'employee_id' => $employeeData->id,
+                'patient_id' => $patient->id,
+                'patient_type_id' => $request->patient_type_id,
+                'patient_category_id' => $request->patient_category_id,
+                'patient_status_id' => $request->patient_status_id,
+                'progress_report_id' => $request->examination_type_id,
+                'assesment_of_id' => 45,
+                'created_by' => Auth::id(),
+                'updated_by' => Auth::id(),
+            ]);
+        }
+    
+        foreach ($request->all() as $key => $value) {
+            if (str_starts_with($key, 'question_') && !str_contains($key, '_text_')) {
+                $question_id = str_replace('question_', '', $key);
+                $question = TherapyQuestion::find($question_id);
+    
+                if (is_array($value)) {
+                    $answer_details = [];
+                    foreach ($value as $answer_id) {
+                        $answer_text = TherapyPredefinedAnswer::where('id', $answer_id)->value('AnswerText') ?? '';
+                        $text_key = "question_{$question_id}_text_{$answer_id}";
+                        $extra_text = $request->input($text_key, '');
+                        $answer_details[] = "{$answer_text}:{$extra_text}";
+                    }
+    
+                    TherapyPatientAnswers::updateOrCreate(
+                        [
+                            'therapy_patient_assessment_id' => $assessment->id,
+                            'question_id' => $question_id,
+                        ],
+                        [
+                            'question_text' => $question->QuestionText ?? null,
+                            'question_type' => $question->QuestionTypeID ?? null,
+                            'answer_id' => json_encode($value),
+                            'answer_text' => json_encode($answer_details),
+                        ]
+                    );
+                } elseif (is_numeric($value)) {
+                    $answer_text = TherapyPredefinedAnswer::where('id', $value)->value('AnswerText');
+    
+                    TherapyPatientAnswers::updateOrCreate(
+                        [
+                            'therapy_patient_assessment_id' => $assessment->id,
+                            'question_id' => $question_id,
+                        ],
+                        [
+                            'question_text' => $question->QuestionText ?? null,
+                            'question_type' => $question->QuestionTypeID ?? null,
+                            'answer_id' => $value,
+                            'answer_text' => $answer_text,
+                        ]
+                    );
+                } else {
+                    TherapyPatientAnswers::updateOrCreate(
+                        [
+                            'therapy_patient_assessment_id' => $assessment->id,
+                            'question_id' => $question_id,
+                        ],
+                        [
+                            'question_text' => $question->QuestionText ?? null,
+                            'question_type' => $question->QuestionTypeID ?? null,
+                            'answer_id' => null,
+                            'answer_text' => $value,
+                        ]
+                    );
+                }
+            }
+        }
+    
+        return redirect('/patients')->with('feedback', 'Clinical Exam Updated Successfully.');
+    }
+    
+    ///////Therpay section
+    
+    public function AddPtientTherapy($patient_id, $therapyClinicalExam_id)
+    {
+        $label = RehabLabel::all();
+        $mobility = RehabLabel::where('label_name', 'Functional Mobility')->first();
+        $device = RehabLabel::where('label_name', 'Assistive Device')->first();
+        $weight = RehabLabel::where('label_name', 'Weight Bearing Status')->first();
+        $dyspnea = RehabLabel::where('label_name', 'DYSPNEA')->first();
+        $cough = RehabLabel::where('label_name', 'COUGH')->first();
+        $sputum = RehabLabel::where('label_name', 'SPUTUM')->first();
+        $respiratory = RehabLabel::where('label_name', 'Respiratory POC')->first();
+        $joint = RehabLabel::where('label_name', 'Joint')->first();
+        $muscle = RehabLabel::where('label_name', 'Muscle')->first();
+        $gait = RehabLabel::where('label_name', 'Gait')->first();
+        
+        $latestAssesment = TherapyPatientAssesment::where('clinical_exam_id', $therapyClinicalExam_id)->where('assesment_of_id', 46)->latest()->first();
+ 
+        if(!$latestAssesment)
+        {
+            $obj = new IcuPatient;
+        }
+        else
+        {
+            $obj = IcuPatient::where('therapy_patient_assessment_id', $latestAssesment->id)->latest()->first();
+    
+            if(!$obj)
+            {
+                $obj = new IcuPatient; 
+            }
+        }
+
+        $selected_right_lung = explode(',', $obj->right_lung);
+        $selected_left_lung = explode(',', $obj->left_lung);
+        $selected_right_lung_findings = explode(',', $obj->right_lung_findings);
+        $selected_left_lung_findings = explode(',', $obj->left_lung_findings);
+        $selected_plan_of_care = explode(',', $obj->plan_of_care);
+        $selected_site = explode(',', $obj->site);
+        $selected_pt_session = explode(',', $obj->pt_session);
+        $finding = RehabLabel::where('label_name', 'Findings')->first();
+        $joint = RehabLabel::where('label_name', 'Joint')->first();
+        $muscle = RehabLabel::where('label_name', 'Muscle')->first();
+        $mobility = RehabLabel::where('label_name', 'Functional Mobility')->first();
+        $device = RehabLabel::where('label_name', 'Assistive Device')->first();
+        $weight = RehabLabel::where('label_name', 'Weight Bearing Status')->first();
+        
+        $user = Auth::user();
+        $patient = Patient::findOrFail($patient_id);
+        $therapyClinicalExam = TherapyClinicalExam::findOrFail($therapyClinicalExam_id);
+        $genders = Status::where('details', 'gender_id')->get();
+        $patientCategories = Status::where('details', 'patient_category_id')->get();
+        $status = Status::where('details', 'status_type')->get();
+        $examinationTypes = Status::where('details', 'examination_type')->get();
+        $patientTypes = Status::where('details', 'patient_type_id')->get();
+        $patientStatuses = Status::where('details','patient_status_id')->get();
+        $patientStatusesNew = Status::where('details','patient_status_id_new')->get();
+        $levelOfPatient = Status::where('details','level_of_patient')->get();
+        $progressions = Status::where('details','progress_report_id')->get();
+        
+        $employee = Employee::where('id',$user->employee_id)->first();
+        
+        $questions=  TherapyQuestion::query();
+        
+        if($employee->department_id)
+        {
+           $questions=$questions->where('DepartmentID',$employee->departmentid);
+        }
+        if($therapyClinicalExam->patient_category_id)
+        {
+           $questions=$questions->where('category_id',$therapyClinicalExam->patient_category_id);
+        }
+           $questions=$questions->where('question_of',46);
+      
+        $questions= $questions->whereDoesntHave('conditionalQuestionAnswer')->with('predefinedAnswers')->orderBy('order_no')->get();
+        return view('admin.patients.therapyAdd',compact('label', 'mobility', 'device', 'weight', 'dyspnea', 'cough', 'sputum', 'respiratory', 'joint', 'muscle', 'gait', 'obj', 'selected_right_lung', 'selected_left_lung', 'selected_right_lung_findings', 'selected_left_lung_findings', 'selected_plan_of_care', 'selected_site', 'selected_pt_session','finding','joint','muscle','mobility','device','weight', 'patient', 'therapyClinicalExam', 'genders', 'patientCategories', 'status', 'patientTypes','examinationTypes', 'patientStatuses' ,'questions','progressions','patientStatusesNew','levelOfPatient'));
+    }
+    
+    public function submitTherapy(Request $request)
+    {
+        $employee = Auth::user();
+
+        $employeeData = Employee::where('id',$employee->employee_id)->first();
+        $file_path = null;
+        
+        $patient = Patient::where('MRNo', $request->MRNo)->first();
+
+        if (!$patient) {
+            $patient=new Patient;
+        }
+
+        $patient->PatientName=$request->PatientName;
+        $patient->phoneNo=$request->phoneNo;
+        $patient->MRNo=$request->MRNo;
+        $patient->Age=$request->Age;
+        $patient->Gender_id=$request->Gender_id;
+        $patient->CNIC=$request->cnic;
+        $patient->patient_occupation=$request->patient_occupation;
+        $patient->save();
+        if ($file = $request->file('file_path')) 
+        {              
+            $name = time().$file->getClientOriginalName();
+            $file->move('storage/assets/images/assesmentFiles',$name);           
+            $file_path= $name;
+        }
+        
+        $today = date('Y-m-d');
+        
+        $assessment = TherapyPatientAssesment::where('clinical_exam_id', $request->therapyClinicalExam_id)->where('assesment_of_id', 46)->where('patient_id', $patient->id)->whereDate('current_visit_date', $today)->orderByDesc('id')->first();
+        
+        if ($assessment) {
+            $assessment->update([
+                'updated_by' => $employee->id,
+            ]);
+        } else {
+            $assessment = TherapyPatientAssesment::create([
+                'clinical_exam_id' => $request->therapyClinicalExam_id,
+                'assessment_date' => $today,
+                'department_id' => $employeeData->departmentid,
+                'employee_id' => $employeeData->id,
+                'patient_id' => $patient->id,
+                'patient_type_id' => $request->patient_type_id,
+                'patient_category_id' => $request->patient_category_id,
+                'patient_status_id' => $request->patient_status_id,
+                'progress_report_id' => $request->examination_type_id,
+                'current_visit_date' => $request->current_visit_date,
+                'assesment_of_id' => 46,
+                'created_by' => $employee->id,
+                'updated_by' => $employee->id,
+            ]);
+        }
+        
+        // $assessment = TherapyPatientAssesment::create([
+        //     'clinical_exam_id' =>$request->therapyClinicalExam_id,
+        //     'assessment_date' => $request->visit_date??date('Y-m-d'),
+        //     'department_id' => $employeeData->departmentid,
+        //     'employee_id' => $employeeData->id,
+        //     'patient_id' => $patient->id,
+        //     'patient_type_id' => $request->patient_type_id,
+        //     'patient_category_id' => $request->patient_category_id,
+        //     'patient_status_id' => $request->patient_status_id,
+        //     'progress_report_id' => $request->examination_type_id,
+        //     'current_visit_date' => $request->current_visit_date,
+        //     'assesment_of_id' => 46,
+        //     'created_by' => $employee->id,
+        //     'updated_by' => $employee->id,
+        // ]);
+        $icuPatient = IcuPatient::where('therapy_patient_assessment_id', $assessment->id)->where('patient_id', $patient->id)->whereDate('created_at', $today)->first();
+    
+        $icuData = [
+            'progression_status_id' => $request->progression_status_id ?? null,
+            'condition' => $request->condition ?? null,
+            'obstructive' => $request->obstructive ?? null,
+            'restrictive' => $request->restrictive ?? null,
+            'post_surgical' => $request->post_surgical ?? null,
+            'others' => $request->others ?? null,
+            'dyspnea' => $request->dyspnea ?? null,
+            'cough' => $request->cough ?? null,
+            'sputum' => $request->sputum ?? null,
+            'color' => $request->color ?? null,
+            'nature' => $request->nature ?? null,
+            'quantity' => $request->quantity ?? null,
+            'right_lung' => $request->has('right_lung1') ? implode(',', $request->input('right_lung1')) : null,
+            'right_lung_findings' => $request->has('right_lung_findings1') ? implode(',', $request->input('right_lung_findings1')) : null,
+            'left_lung' => $request->has('left_lung1') ? implode(',', $request->input('left_lung1')) : null,
+            'left_lung_findings' => $request->has('left_lung_findings1') ? implode(',', $request->input('left_lung_findings1')) : null,
+            'anginal_chest_pain' => $request->anginal_chest_pain ?? null,
+            'ischemic_hanges' => $request->ischemic_hanges ?? null,
+            'any_arrhythmias' => $request->any_arrhythmias ?? null,
+            'pressure_sore' => $request->pressure_sore ?? null,
+            'site' => $request->has('site1') ? implode(',', $request->input('site1')) : null,
+            'grade' => $request->grade ?? null,
+            'shoulder_left' => $request->shoulder_left ?? null,
+            'shoulder_right' => $request->shoulder_right ?? null,
+            'elbow_left' => $request->elbow_left ?? null,
+            'elbow_right' => $request->elbow_right ?? null,
+            'wrist_left' => $request->wrist_left ?? null,
+            'wrist_right' => $request->wrist_right ?? null,
+            'hip_left' => $request->hip_left ?? null,
+            'hip_right' => $request->hip_right ?? null,
+            'knee_left' => $request->knee_left ?? null,
+            'knee_right' => $request->knee_right ?? null,
+            'muscle_grading' => $request->muscle_grading ?? null,
+            'shoulder_abductor_left' => $request->shoulder_abductor_left ?? null,
+            'shoulder_abductor_right' => $request->shoulder_abductor_right ?? null,
+            'shoulder_extensor_left' => $request->shoulder_extensor_left ?? null,
+            'shoulder_extensor_right' => $request->shoulder_extensor_right ?? null,
+            'elbow_extensor_left' => $request->elbow_extensor_left ?? null,
+            'elbow_extensor_right' => $request->elbow_extensor_right ?? null,
+            'wrist_extensor_left' => $request->wrist_extensor_left ?? null,
+            'wrist_extensor_rigt' => $request->wrist_extensor_rigt ?? null,
+            'back_extensor_left' => $request->back_extensor_left ?? null,
+            'back_extensor_right' => $request->back_extensor_right ?? null,
+            'hip_abductor_left' => $request->hip_abductor_left ?? null,
+            'hip_abductor_right' => $request->hip_abductor_right ?? null,
+            'hip_extensor_left' => $request->hip_extensor_left ?? null,
+            'hip_extensor_right' => $request->hip_extensor_right ?? null,
+            'knee_extensor_left' => $request->knee_extensor_left ?? null,
+            'knee_extensor_right' => $request->knee_extensor_right ?? null,
+            'plantarflexor_left' => $request->plantarflexor_left ?? null,
+            'plantarflexor_right' => $request->plantarflexor_right ?? null,
+            'dorsiflexor_left' => $request->dorsiflexor_left ?? null,
+            'dorsiflexor_right' => $request->dorsiflexor_right ?? null,
+            'bed_mobility' => $request->bed_mobility ?? null,
+            'b_m_rolling' => $request->b_m_rolling ?? null,
+            'b_m_lying_to_sitting' => $request->b_m_lying_to_sitting ?? null,
+            'b_m_sitting_to_lying' => $request->b_m_sitting_to_lying ?? null,
+            'ambulation' => $request->ambulation ?? null,
+            'ambulation_standing' => $request->ambulation_standing ?? null,
+            'ambulation_walking' => $request->ambulation_walking ?? null,
+            'transfers' => $request->transfers ?? null,
+            'transfers_bed_to_chair' => $request->transfers_bed_to_chair ?? null,
+            'transfers_chair_to_bed' => $request->transfers_chair_to_bed ?? null,
+            'transfers_sitting_on_bed_edge' => $request->transfers_sitting_on_bed_edge ?? null,
+            'transfers_sit_to_stand' => $request->transfers_sit_to_stand ?? null,
+            'assistive_device' => $request->assistive_device ?? null,
+            'weight_bearing_status' => $request->weight_bearing_status ?? null,
+            'short_term_plan' => $request->short_term_plan ?? null,
+            'long_term_plan' => $request->long_term_plan ?? null,
+            'v_morning' => $request->v_morning ?? null,
+            'v_evening' => $request->v_evening ?? null,
+            'v_night' => $request->v_night ?? null,
+            'tens_ems' => $request->tens_ems ?? null,
+            'thermotherapy' => $request->thermotherapy ?? null,
+            'ultrasound_therapy' => $request->ultrasound_therapy ?? null,
+            'traction' => $request->traction ?? null,
+            'laser_therapy' => $request->laser_therapy ?? null,
+            'shockwave_therapy' => $request->shockwave_therapy ?? null,
+            'other' => $request->other ?? null,
+            'mobility' => $request->mobility ?? null,
+            'flexibility' => $request->flexibility ?? null,
+            'muscle_performance' => $request->muscle_performance ?? null,
+            'endurance_training' => $request->endurance_training ?? null,
+            'neural_mobility' => $request->neural_mobility ?? null,
+            'balance_stability' => $request->balance_stability ?? null,
+            'functional_training' => $request->functional_training ?? null,
+            'therapeutic_other' => $request->therapeutic_other ?? null,
+            'appointment_id' => $request->appointment_id ?? null,
+            'progress_report' => $request->progress_report ?? null,
+            'patient_status_new' => $request->patient_status_new ?? null,
+            'level_of_patient' => $request->level_of_patient ?? null,
+            'mobility_status' => $request->mobility_status ?? null,
+            'additional_notes' => $request->additional_notes ?? null,
+            'pt_diagnosis' => $request->pt_diagnosis ?? null,
+        ];
+    
+        if ($icuPatient) {
+            $icuPatient->update($icuData);
+        } else {
+            $icuData['therapy_patient_assessment_id'] = $assessment->id;
+            $icuData['patient_id'] = $patient->id;
+            IcuPatient::create($icuData);
+        }
+        return redirect('/patients')->with('feedback', 'Therapy submitted successfully!');
+    }
+    
+    public function getPatientByMRNo(Request $request)
+    {
+        $mrNo = $request->input('mrNo');
+        $patient = Patient::where('MRNo', $mrNo)->first();
+    
+        if ($patient) {
+            return response()->json(['status' => 'success', 'data' => $patient]);
+        } else {
+            return response()->json(['status' => 'error', 'message' => 'Patient not found']);
+        }
+    }
+    
+    public function GetClinicalExaminations(Request $request)
+    {
+        $employees = Employee::all();
+        $departments = Department::all();
+        $patientStatuses = Status::where('details','patient_status_id')->get();
+        $patientTypes = Status::where('details','patient_type_id')->get();
+        $patientCategories = Status::where('details','patient_category_id')->get();
+        //
+        $query = TherapyPatientAssesment::query();
+        if ($request->filled('department_id')) {
+            $query->where('department_id', $request->department_id);
+        }
+        if ($request->filled('employee_id')) {
+            $query->where('employee_id', $request->employee_id);
+        }
+        if ($request->filled('patient_type_id')) {
+            $query->where('patient_type_id', $request->patient_type_id);
+        }
+        if ($request->filled('patient_category_id')) {
+            $query->where('patient_category_id', $request->patient_category_id);
+        }
+        if ($request->filled('patient_status_id')) {
+            $query->where('patient_status_id', $request->patient_status_id);
+        }
+        // Filter between datefrom and dateto
+        if ($request->filled('datefrom') && $request->filled('dateto')) {
+            $query->whereBetween('visit_date', [$request->datefrom, $request->dateto]);
+        } elseif ($request->filled('datefrom')) {
+            $query->where('visit_date', '>=', $request->datefrom);
+        } elseif ($request->filled('dateto')) {
+            $query->where('visit_date', '<=', $request->dateto);
+        }
+        $query->where('assesment_of_id', 45);
+        $clinicalExaminations = $query->latest()->get();
+        //
+        return view('admin.reports.clinicalExaminations',compact('clinicalExaminations','employees','departments','patientStatuses','patientTypes','patientCategories'));
+    }
+    
+    public function GetClinicalPatient(Request $request)
+    {
+        $employees = Employee::all();
+        $departments = Department::all();
+        $patientStatuses = Status::where('details','patient_status_id')->get();
+        $patientTypes = Status::where('details','patient_type_id')->get();
+        $patientCategories = Status::where('details','patient_category_id')->get();
+        //
+        $query = TherapyClinicalExam::query();
+      
+        if ($request->filled('employee_id')) {
+            $query->where('employee_id', $request->employee_id);
+        }
+        if ($request->filled('patient_type_id')) {
+            $query->where('patient_type_id', $request->patient_type_id);
+        }
+        if ($request->filled('patient_category_id')) {
+            $query->where('patient_category_id', $request->patient_category_id);
+        }
+        if ($request->filled('patient_status_id')) {
+            $query->where('patient_status_id', $request->patient_status_id);
+        }
+        // Filter between datefrom and dateto
+        if ($request->filled('datefrom') && $request->filled('dateto')) {
+            $query->whereBetween('visit_date', [$request->datefrom, $request->dateto]);
+        } elseif ($request->filled('datefrom')) {
+            $query->where('visit_date', '>=', $request->datefrom);
+        } elseif ($request->filled('dateto')) {
+            $query->where('visit_date', '<=', $request->dateto);
+        }
+        $clinicalExaminations = $query->latest()->get();
+        //
+        return view('admin.reports.clinicalpatient',compact('clinicalExaminations','employees','departments','patientStatuses','patientTypes','patientCategories'));
+    }
+    
+    public function GetClinicalPOC(Request $request)
+    {
+        $employees = Employee::all();
+        $departments = Department::all();
+        $patientStatuses = Status::where('details','patient_status_id')->get();
+        $patientTypes = Status::where('details','patient_type_id')->get();
+        $patientCategories = Status::where('details','patient_category_id')->get();
+        //
+        $query = TherapyPatientAssesment::query();
+        if ($request->filled('department_id')) {
+            $query->where('department_id', $request->department_id);
+        }
+        if ($request->filled('employee_id')) {
+            $query->where('employee_id', $request->employee_id);
+        }
+        if ($request->filled('patient_type_id')) {
+            $query->where('patient_type_id', $request->patient_type_id);
+        }
+        if ($request->filled('patient_category_id')) {
+            $query->where('patient_category_id', $request->patient_category_id);
+        }
+        if ($request->filled('patient_status_id')) {
+            $query->where('patient_status_id', $request->patient_status_id);
+        }
+        if ($request->filled('datefrom') && $request->filled('dateto')) {
+            $query->whereBetween('visit_date', [$request->datefrom, $request->dateto]);
+        } elseif ($request->filled('datefrom')) {
+            $query->where('visit_date', '>=', $request->datefrom);
+        } elseif ($request->filled('dateto')) {
+            $query->where('visit_date', '<=', $request->dateto);
+        }
+        $query->where('assesment_of_id', 46);
+        $clinicalPoc = $query->latest()->get();
+        //
+        return view('admin.reports.clinicalPoc',compact('clinicalPoc','employees','departments','patientStatuses','patientTypes','patientCategories'));
+    }
+    
+    public function destroyClinicalExamAssesment(Request $request)
+    {
+        $employees = Employee::all();
+        $departments = Department::all();
+        $patientStatuses = Status::where('details','patient_status_id')->get();
+        $patientTypes = Status::where('details','patient_type_id')->get();
+        $patientCategories = Status::where('details','patient_category_id')->get();
+
+        $patientAssesment = TherapyPatientAssesment::find($request->id);
+        if ($patientAssesment) {
+            TherapyPatientAnswers::where('therapy_patient_assessment_id', $patientAssesment->id)->delete();
+    
+            $patientAssesment->delete();
+            return redirect('/get-clinical-examinations')->with('feedback', 'Record deleted successfully.');
+        } else {
+            return redirect('/get-clinical-examinations')->with('feedback', 'Record not found.');
+        }
+    }
+    
+    public function destroyPOC(Request $request)
+    {
+        $employees = Employee::all();
+        $departments = Department::all();
+        $patientStatuses = Status::where('details','patient_status_id')->get();
+        $patientTypes = Status::where('details','patient_type_id')->get();
+        $patientCategories = Status::where('details','patient_category_id')->get();
+        //
+        //
+        $patientAssesment = TherapyPatientAssesment::find($request->id);
+        if ($patientAssesment) {
+            IcuPatient::where('therapy_patient_assessment_id', $patientAssesment->id)->delete();
+    
+            $patientAssesment->delete();
+            return redirect('/get-clinical-poc')->with('feedback', 'Record deleted successfully.');
+        } else {
+            return redirect('/get-clinical-poc')->with('feedback', 'Record not found.');
+        }
+    }
+    
+    public function destroyClinicalPatient(Request $request)
+    {
+        $clinicalExam = TherapyClinicalExam::find($request->id);
+    
+        if (!$clinicalExam) {
+            return redirect('/get-clinical-patient')->with('feedback', 'Clinical Exam not found.');
+        }
+
+        $patientAssessments = TherapyPatientAssesment::where('clinical_exam_id', $clinicalExam->id)->get();
+    
+        foreach ($patientAssessments as $assessment) {
+            IcuPatient::where('therapy_patient_assessment_id', $assessment->id)->delete();
+            TherapyPatientAnswers::where('therapy_patient_assessment_id', $assessment->id)->delete();
+
+            $assessment->delete();
+        }
+    
+        $clinicalExam->delete();
+    
+        return redirect('/get-clinical-patient')->with('feedback', 'Record deleted successfully.');
+    }
+
+}

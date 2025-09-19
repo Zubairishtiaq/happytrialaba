@@ -1,0 +1,270 @@
+<style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: #fff;
+    }
+
+    /* Decorative images */
+    .footer-top-image {
+      width: 100%;
+      line-height: 0;
+      position: relative;
+      margin-bottom: -27px;
+      z-index: 2;
+    }
+    .footer-top-image img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Footer base */
+    footer {
+      background: #A5DEE480;
+      position: relative;
+      z-index: 1;
+      padding: 120px 80px 120px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 40px;
+      overflow: hidden;
+    }
+
+    /* Bottom image */
+    .footer-bottom-image {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      z-index: 0;
+      line-height: 0;
+    }
+    .footer-bottom-image img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* About */
+    .footer-about img {
+      max-width: 110px;
+      margin-bottom: -20px;
+      position: relative;
+      z-index: 1;
+    }
+    .footer-about p {
+      font-family: lato;
+      font-size: 16px;
+      font-weight: 100;
+      color: #000;
+      line-height: 1.6;
+      position: relative;
+      z-index: 1;
+    }
+    .social-icons {
+      margin: 15px 0;
+      position: relative;
+      z-index: 1;
+    }
+    .social-icons a {
+      margin-right: 12px;
+      font-size: 20px;
+      text-decoration: none;
+    }
+    .social-icons a:nth-child(1) { color: #c586d8; }
+    .social-icons a:nth-child(2) { color: #f28c54; }
+    .social-icons a:nth-child(3) { color: #00b3a6; }
+
+    /* Headings */
+    .footer-col h3 {
+      font-family: Sniglet;
+      font-weight: 300;
+      font-size: 18px;
+      margin-bottom: 15px;
+      color: #000;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Links */
+    .footer-links {
+      display: grid;
+      grid-template-columns: repeat(2, auto);
+      gap: 10px 40px; /* row gap / column gap */
+    }
+    .footer-links a {
+      font-family: lato;
+      font-weight: 300;
+      color: #000;
+      text-decoration: none;
+      font-size: 16px;
+      position: relative;
+      z-index: 1;
+      white-space: nowrap;
+    }
+    .footer-links a:hover { color: #FFB997; }
+
+    /* Contact */
+    .footer-contact p {
+      display: flex;
+      align-items: center;
+      font-family: Lato;
+      font-weight: 300;
+      margin: 6px 0;
+      font-size: 16px;
+      color: #000;
+      position: relative;
+      z-index: 1;
+    }
+    .footer-contact i {
+      margin-right: 40px;
+      color: #ffb383;
+      min-width: 18px;
+      text-align: center;
+    }
+
+    /* Recent posts */
+    .footer-post {
+      display: flex;
+      align-items: flex-start;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 1;
+    }
+    .footer-post img {
+      width: 60px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 6px;
+      margin-right: 12px;
+    }
+    .footer-post h4 {
+      font-family: sniglet;
+      font-weight: 400;
+      font-size: 16px;
+      color: #000;
+      margin: 0 0 5px;
+      line-height: 1.4;
+    }
+    .footer-post small {
+      font-style: italic;
+      font-family: lato;
+      font-weight: 300;
+      font-size: 14px;
+      color: #000;
+      display: block;
+    }
+
+    /* Copyright */
+    .footer-copy {
+      font-family: lato;
+      text-align: center;
+      font-weight: 300;
+      font-size: 16px;
+      color: #000;
+      margin-top: -47px;
+      position: relative;
+      z-index: 1;
+      padding: 15px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      footer {
+        padding: 60px 20px 100px;
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .footer-links {
+        grid-template-columns: 1fr; /* stack links in one column */
+      }
+      .footer-contact p {
+        justify-content: center;
+        font-size: 14px;
+      }
+      .footer-contact i { font-size: 14px; }
+      .social-icons a { margin: 0 8px; }
+      .footer-copy { font-size: 14px; }
+    }
+
+    @media (max-width: 480px) {
+      .footer-post h4 { font-size: 14px; }
+      .footer-links a,
+      .footer-contact p,
+      .footer-about p,
+      .footer-copy { font-size: 13px; }
+      .footer-contact i { font-size: 13px; }
+    }
+  </style>
+<!-- Top decorative image -->
+  <div class="footer-top-image">
+    <img src="imgs/footergrass.png" alt="Decoration Top">
+  </div>
+
+  <footer>
+    <!-- About -->
+    <div class="footer-about">
+      <img src="imgs/footerlogo.png" alt="Happy Trail Logo">
+      <p>Happy Trail ABA Therapy provides compassionate and personalized therapy services to help children grow, learn, and thrive in a supportive environment.</p>
+      <div class="social-icons">
+        <a href="#"><i class="fab fa-facebook"></i></a>
+        <a href="#"><i class="fab fa-instagram"></i></a>
+        <a href="#"><i class="fab fa-linkedin"></i></a>
+      </div>
+      <p>Follow Attain ABA on Social Media for progress updates</p>
+    </div>
+
+    <!-- Useful Links -->
+    <div class="footer-col">
+      <h3>Useful Links</h3>
+      <div class="footer-links">
+        <a href="#">Home</a>
+        <a href="#">About Us</a>
+        <a href="#">Our Team</a>
+        <a href="#">FAQ</a>
+        <a href="#">Contact Us</a>
+      </div>
+    </div>
+
+    <!-- Connect Us -->
+    <div class="footer-col">
+      <h3>Connect Us</h3>
+      <div class="footer-contact">
+        <p><i class="fas fa-phone"></i> (800) 123-4567</p>
+        <p><i class="fas fa-envelope"></i> info@happytrailaba.com</p>
+        <p><i class="fas fa-map-marker-alt"></i> 123 Therapy Lane, Suite 100<br>Austin, TX 78701</p>
+      </div>
+    </div>
+
+    <!-- Recent Posts -->
+    <div class="footer-col">
+      <h3>Recent Posts</h3>
+      <div class="footer-post">
+        <img src="imgs/work2.jpg" alt="Post Thumbnail">
+        <div>
+          <h4>What Is the Power of Routine in Supporting Emotional Well-Being?</h4>
+          <small>July 28, 2025 | by Happy Trail ABA</small>
+        </div>
+      </div>
+      <div class="footer-post">
+        <img src="imgs/work.jpg" alt="Post Thumbnail">
+        <div>
+          <h4>Engaging Your Child’s Senses: Creative Uses for Sensory Learning</h4>
+          <small>June 25, 2025 | by Props, Happy Trail ABA</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom decorative image -->
+    <div class="footer-bottom-image">
+      <img src="imgs/footercloud.png" alt="Decoration Bottom">
+    </div>
+  </footer>
+
+  <!-- Copyright -->
+  <div class="footer-copy">
+    <small>© 2025 Happy Trail ABA Therapy. All rights reserved.</small>
+  </div>
+
+  

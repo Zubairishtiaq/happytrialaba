@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Happy Trail ABA Therapy</title>
+  <!-- Bootstrap & Fonts -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Sniglet:wght@400&display=swap" rel="stylesheet">
+  <style>
+/* ===== About Section ===== */
+.about-section {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0 0;
+}
+
+.about-card {
+  width: 100%; /* responsive */
+  max-width: 1268px;
+  min-height: 212px; /* instead of fixed */
+  background-color: #C7A9E6;
+  background-image: url("imgs/aboutusbg.png");
+  background-size: cover;
+  background-position: center;
+  border-radius: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  color: #FFFFFF;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+  padding: 20px;
+}
+
+.about-content h2 {
+  font-family: Sniglet;
+  font-size: 40px;
+  font-weight: 400;
+  margin-bottom: 8px;
+}
+
+.about-content p {
+  font-family: Lato;
+  font-size: 16px;
+  font-weight: 200;
+}
+
+/* ===== Therapy Section ===== */
+.therapy-section {
+  padding: 60px 20px;
+}
+
+.therapy-container {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 1200px;
+  margin: auto;
+  align-items: center;
+}
+
+/* === Column Setup === */
+.therapy-col {
+  flex: 0 0 50%;
+  max-width: 50%;
+  padding: 15px;
+  box-sizing: border-box;
+}
+
+/* === Image === */
+.therapy-images {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.therapy-img {
+  border-radius: 50%;
+  width: 410px;
+  height: 423px;
+}
+
+.therapy-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* === Text === */
+.therapy-text {
+  padding-left: 30px;
+  word-wrap: break-word; /* prevent overflow */
+}
+
+.therapy-icon {
+  width: 50px;
+  margin: 10px 0;
+}
+
+.therapy-text h3 {
+  font-family: Sniglet, sans-serif;
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+
+.therapy-text p {
+  font-family: Lato, sans-serif;
+  font-size: 18px;
+  margin: 8px 0;
+}
+
+.heading {
+  font-family: sniglet;
+  font-weight: 400;
+  font-size: 40px;
+  color: #000000;
+}
+.highlight-orange {
+  font-family: lato;
+  font-size: 16px;
+  font-style: light;
+  color: #ff9966;
+  font-weight: 300;
+  line-height: 26px;
+}
+
+.highlight-blue {
+  color: #66ccff;
+  font-weight: 600;
+}
+
+/* === Responsive === */
+@media (max-width: 992px) {
+  .therapy-img {
+    width: 260px;
+    height: 260px;
+  }
+}
+@media (max-width: 768px) {
+  .therapy-col {
+    flex: 0 0 100%;
+    max-width: 100%;
+    text-align: center;
+  }
+  .therapy-text {
+    padding-left: 0;
+  }
+  .therapy-img {
+    width: 220px;
+    height: 220px;
+  }
+}
+@media (max-width: 480px) {
+  .therapy-img {
+    width: 180px;
+    height: 180px;
+  }
+  .therapy-text h3 {
+    font-size: 18px;
+  }
+  .therapy-text p {
+    font-size: 14px;
+  }
+  .therapy-icon {
+    width: 30px; /* shrink icon */
+  }
+}
+
+.abatherapy{
+  color: #ffb997;
+  font-family: Sniglet;
+  font-weight: 400;
+  font-size: 16px;
+}
+.at {
+  color: #000000;
+  font-size: 16px;
+  font-weight: 300;
+  font-family: lato;
+}
+.happyp {
+  color: #A5DEE480;
+  font-family: Sniglet;
+  font-weight: 400;
+  font-size: 16px;
+}
+.happyy {
+  color: #ffb997;
+  font-family: Sniglet;
+  font-weight: 400;
+  font-size: 16px;
+}
+.hapyr {
+  color: #A5DEE480;
+  font-family: Sniglet;
+  font-weight: 400;
+  font-size: 16px;
+}
+.happyai {
+  color: #ffb997;
+  font-family: Sniglet;
+  font-weight: 400;
+  font-size: 16px;
+}
+.happyl {
+  color: #A5DEE480;
+  font-family: Sniglet;
+  font-weight: 400;
+  font-size: 16px;
+}
+.onemission {
+  color: #000000;
+  font-family: lato;
+  font-weight: 400;
+  font-size: 16px;
+}
+.personalized {
+  color: #ffb997;
+  font-family: Sniglet;
+  font-weight: 400;
+  font-size: 16px;
+}
+.celebrating {
+  color: #A5DEE480;
+  font-family: Sniglet;
+  font-weight: 400;
+  font-size: 16px;
+}
+.heading-img {
+  width: 100%; /* responsive */
+  max-width: 1262px;
+  height: auto;
+  display: block;
+  margin: 0 auto 20px auto;
+}
+
+.work {
+  margin-top: 20px;
+  color: #000000;
+  font-family: sniglet;
+  font-weight: 400;
+  font-size: 40px;
+}
+
+/* Divider line fix */
+.line {
+  display: inline-block;
+  width: 60px;
+  height: 2px;
+  background: #ddd;
+}
+.features-clouds {
+  display: flex;
+  justify-content: space-around;
+  gap: 30px;
+  padding: 60px 20px;
+  flex-wrap: wrap;
+  text-align: center;
+}
+
+.feature-item {
+  flex: 1 1 300px; /* responsive column */
+  max-width: 350px;
+  margin: 0 auto;
+}
+
+.feature-icon {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 15px auto;
+  background: url('imgs/cloud.png') no-repeat center/contain; /* cloud image */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.feature-icon img {
+  width: 50px;
+  height: 50px;
+}
+
+.feature-title {
+font-style: normal !important;
+  font-family: Sniglet;
+  font-size: 18px;
+  font-weight: 400;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+.feature-text {
+  font-family: Lato;
+  font-style: normal;
+  font-weight: 300;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #000000;
+}
+
+/* Colors */
+.feature-blue-text { color: #A5DEE4; }
+.feature-orange-text { color: #FFB997; }
+.feature-purple-text { color: #C7A9E6; }
+
+.highlight { color: #FFB997; 
+  font-weight: 700; 
+  font-family: lato;
+  font-size: 16px;
+  font-style: bold;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .features-clouds {
+    flex-direction: column;
+    align-items: center;
+  }
+  .feature-item {
+    max-width: 100%;
+  }
+}
+/* Journey Section */
+  .journey-wrapper {
+    position: relative;
+    background-color: #A5DEE480;
+    padding: 180px 20px 60px;
+    overflow: hidden;
+  }
+
+  /* Cloud on top */
+  .journey-wrapper .journey-cloud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%; 
+    height: auto;
+    z-index: 0;
+  }
+
+  .journey-wrapper .journey-icon {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+  }
+  @media (max-width: 768px) {
+    .journey-left .journey-divider {
+      margin-left: 120px !important;
+    }
+    .mission-cloud {
+      top: 908px !important;
+      
+    }
+        .journey-icon.j-sun {
+          top: 70px !important;
+          right: 40px !important;
+        }
+    .journey-icon.j-bird {
+      top: 70px !important;
+      left: 10% !important;
+    }
+  }
+  .journey-icon.j-sun {
+    top: 186px;
+    right: 30px;
+    width: 100px;
+  }
+
+  .journey-icon.j-bird {
+    top: 180px;
+    left: 55%;
+    width: 70px;
+  }
+
+  .journey-text {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Flex row for paragraph + image */
+  .journey-content {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-top: 20px;
+    gap: 40px;
+    flex-wrap: wrap; /* responsive wrap */
+  }
+
+  .journey-left {
+    margin-left: 130px;
+    flex: 1;
+    min-width: 280px;
+  }
+
+  .journey-left h2 {
+    color: #000000;
+    font-family: Sniglet;
+    font-style: normal;
+    font-weight: 400;
+    margin-left: 180px;
+    text-align: left;
+    font-size: 40px;
+    margin-bottom: 0;
+  }
+
+  .journey-left .journey-divider {
+    margin: 0 0 20px 250px;
+    display: block;
+    height: 40px;
+  }
+
+  .journey-left p {
+    line-height: 25.6px !important;
+    max-width: 565px;
+    font-family: Lato;
+    font-weight: 300;
+    font-style: normal;
+    text-align: center;
+    font-size: 16px;
+    margin: 0 auto;
+    color: #000000;
+  }
+
+  .journey-img-inline {
+    margin-top: 33px;
+    flex: 1;
+    max-width: 400px;
+    padding-right: 40px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .journey-img-inline img {
+    width: 100%;
+    max-width: 408px;
+    height: auto;
+    aspect-ratio: 1/1;
+    object-fit: cover;
+    border-radius: 50%; /* circle shape */
+    box-shadow: 0 5px 20px #000000;
+  }
+
+  /* Contact row */
+  .journey-contact {
+    font-family: Lato;
+    font-weight: 300;
+    font-style: normal;
+    margin-top: 25px;
+    font-size: 16px;
+    color: #000000;
+    text-align: center;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .journey-contact .call-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background-color: #C7A9E6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .journey-contact .call-icon img {
+    width: 22px;
+    height: 22px;
+  }
+
+  .journey-contact span {
+    display: block;
+    font-size: 27px;
+    font-weight: bold;
+    color: #C7A9E6;
+  }
+
+  /* Highlight classes */
+  .highlight {
+    color: #C7A9E6;
+    font-weight: 700;
+    font-size: 16px;
+    font-family: Lato;
+  }
+
+  .highlight2 {
+    font-family: Lato;
+    color: #FFB997;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  /* Responsive */
+  @media (max-width: 992px) {
+    .journey-content {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 20px;
+    }
+    .journey-left {
+      margin-left: 0;
+    }
+    .journey-left h2,
+    .journey-left .journey-divider,
+    .journey-left p,
+    .journey-contact {
+      text-align: center;
+      margin-left: 0;
+    }
+    .journey-img-inline {
+      padding-right: 0;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .journey-left h2 {
+      font-size: 32px;
+      margin-left: 0;
+    }
+    .journey-img-inline img {
+      max-width: 250px;
+    }
+    .journey-contact span {
+      font-size: 22px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .journey-left h2 {
+      font-size: 28px;
+    }
+    .journey-left p {
+      font-size: 14px;
+    }
+    .journey-contact {
+      font-size: 14px;
+    }
+    .journey-contact span {
+      font-size: 18px;
+    }
+    .journey-img-inline img {
+      max-width: 180px;
+    }
+  }
+  /* Section Styling */
+.mission-section {
+  position: relative;
+  background: #ffffff;
+  padding: 140px 20px 60px; /* more top padding so content clears cloud */
+  overflow: hidden;
+}
+
+/* Cloud Top - full width like header */
+.mission-cloud {
+  position: absolute;
+  top: 550px;
+  left: 0;
+  width: 100%;
+  z-index: 0;
+}
+.mission-cloud img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Container */
+.mission-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 40px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Left Image */
+.mission-img img {
+  max-width: 400px;
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Right Text */
+.mission-text {
+  max-width: 500px;
+  flex: 1;
+  text-align: center;
+}
+.mission-text h2 {
+  font-style: normal;
+  color: #000000;
+  font-family: Sniglet;
+  font-size: 40px;
+  font-weight: 400;
+  margin-bottom: 10px;
+}
+
+/* Logo under heading */
+.mission-text img {
+  height: 40px;       /* fixed height */
+  width: auto;
+  margin: 10px 0 20px;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Paragraph */
+.mission-text p {
+  font-family: lato;
+  font-style: italic;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: #000000;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+  .mission-container {
+    flex-direction: column;
+    gap: 30px;
+  }
+  .mission-img img {
+    max-width: 300px;
+  }
+  .mission-text h2 {
+    font-size: 28px;
+  }
+  .mission-text img {
+    height: 40px; /* smaller on tablet */
+  }
+  .mission-text p {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 576px) {
+  .mission-section {
+    padding: 120px 15px 40px; /* smaller top padding */
+  }
+  .mission-img img {
+    max-width: 250px;
+  }
+  .mission-text h2 {
+    font-size: 24px;
+  }
+  .mission-text img {
+    height: 35px; /* even smaller on mobile */
+  }
+  .mission-text p {
+    font-size: 15px;
+  }
+}
+  </style>
+</head>
+<body>
+  <div id="navbar"></div>
+
+  <!-- About Section -->
+  <section class="about-section">
+    <div class="about-card">
+      <div class="about-content">
+        <h2>About Happy Trail ABA</h2>
+        <p>Premium therapy services, trusted since <br>2010.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Therapy Section -->
+  <section class="therapy-section">
+    <div class="therapy-container">
+      <!-- Left Column (Image) -->
+      <div class="therapy-col">
+        <div class="therapy-images">
+          <div class="therapy-img">
+            <img src="imgs/aboutusimg.png" alt="Main Therapy">
+          </div>
+        </div>
+      </div>
+      <!-- Right Column (Text) -->
+      <div class="therapy-col">
+        <div class="therapy-text">
+          <h3><span class="heading">HAPPY TRAIL ABA THERAPY,</span></h3>
+          <img src="imgs/smalllogo.png" alt="icon" class="therapy-icon">
+          <p>
+            <span class="at">At</span>
+            <span class="abatherapy">Hap</span>
+            <span class="happyp">p</span>
+            <span class="happyy">y T</span>
+            <span class="hapyr">R</span>
+            <span class="happyai">AI</span>
+            <span class="happyl">L</span>
+            <span class="abatherapy">ABA THERAPY,</span>
+            <span class="onemission">
+              we are driven by one mission: to help children with autism and developmental differences discover their potential, build independence, and create meaningful connections.<br>
+              Since our founding in 2010 by Dr. Michelle Carter, we’ve worked hand-in-hand with families to design
+            </span>
+            <span class="personalized">
+              personalized, evidence-based therapy programs
+            </span>
+            <span class="onemission">
+              that spark real progress, both in children’s development and in family life.<br>
+              We believe every child has unique strengths. That’s why our approach focuses not only on addressing challenges but also on
+            </span>
+            <span class="celebrating">
+              celebrating abilities,
+            </span>
+            <span class="onemission">
+              confidence, and making therapy a positive, engaging experience.
+            </span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="therapy-heading">
+    <img src="imgs/aboutuscloud.png" alt="Happy Trail ABA Therapy" class="heading-img">
+  </p>
+
+  <h2 class="text-center mb-3 work">Our Core Values</h2>
+
+  <div class="divider d-flex align-items-center justify-content-center mb-5">
+    <span class="line"></span>
+    <img src="imgs/smalllogo.png" alt="divider icon" class="section-divider-img mx-2">
+    <span class="line"></span>
+  </div>
+   
+  <section class="features-clouds">
+  <div class="feature-item">
+    <div class="feature-icon feature-blue">
+      <img src="imgs/heart-icon.png" alt="Child Care">
+    </div>
+    <h3 class="feature-title feature-blue-text">CHILD–CENTERED CARE</h3>
+    <p class="feature-text">
+      Every child is different. Our programs are tailored to your child’s needs, learning style, and goals, ensuring therapy is as unique as they are.
+    </p>
+  </div>
+
+  <div class="feature-item">
+    <div class="feature-icon feature-orange">
+      <img src="imgs/screen-icon.png" alt="Evidence Based">
+    </div>
+    <h3 class="feature-title feature-orange-text">EVIDENCE–BASED PRACTICES</h3>
+    <p class="feature-text">
+      We use scientifically proven methods rooted in Applied Behavior Analysis (ABA). Our strategies evolve with ongoing research so that your child receives the <span class="highlight">most effective therapy possible.</span>
+    </p>
+  </div>
+
+  <div class="feature-item">
+    <div class="feature-icon feature-purple">
+      <img src="imgs/family-icon.png" alt="Family Partnership">
+    </div>
+    <h3 class="feature-title feature-purple-text">FAMILY PARTNERSHIP</h3>
+    <p class="feature-text">
+      Parents and caregivers are at the heart of the journey. We work closely with families to align therapy goals with your values and to ensure progress continues at home and in everyday life.
+    </p>
+  </div>
+</section>
+<section class="journey-wrapper" id="journey">
+  <img src="imgs/bigcloud.png" alt="Cloud Top" class="journey-cloud">
+
+  <!-- Decorative background icons -->
+  <img src="imgs/sun-remove.png" class="journey-icon j-sun" alt="Sun Icon">
+  <img src="imgs/birdremove.png" class="journey-icon j-bird" alt="Bird Icon">
+
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-12 journey-text">
+
+        <!-- Flex wrapper for left (heading+text) + right (image) -->
+        <div class="journey-content">
+          
+          <!-- Left side -->
+          <div class="journey-left">
+            <h2>Our Journey</h2>
+            <img src="imgs/smalllogo.png" alt="divider icon" class="journey-divider">
+            <p>
+              Happy Trail ABA began in 2010 with a small team of passionate therapists who wanted 
+              to bring <span class="highlight">high-quality ABA therapy</span> to families who needed it most. 
+              What started as a single clinic has grown into a trusted network of providers serving families across 
+              the region. Today, our team includes more than 50 professionals, all united by a 
+              commitment to making ABA therapy <span class="highlight">accessible, effective, and family-centered.</span> 
+              Despite our growth, one thing has never changed: our dedication to 
+              <span class="highlight2">personalized care and measurable progress</span> for every child.
+            </p>
+
+            <div class="journey-contact">
+              <div class="call-icon">
+                <img src="imgs/svg.png" alt="Call Icon">
+              </div>
+              <div>
+                Need help? Call us Now
+                <span>(800) 123-4567</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right side -->
+          <div class="journey-img-inline">
+            <img src="imgs/aboutsimg.jpg" alt="Kids Illustration">
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  <div class="mission-cloud">
+    <img src="imgs/aboutuscloud.png" alt="Cloud">
+  </div>
+</section>
+
+<section class="mission-section">
+  <!-- Cloud Background -->
+  <!-- <div class="mission-cloud">
+    <img src="imgs/aboutuscloud.png" alt="Cloud">
+  </div> -->
+
+  <!-- Main Content -->
+  <div class="mission-container">
+    <div class="mission-img">
+      <img src="imgs/img.png" alt="Kids Illustration">
+    </div>
+    <div class="mission-text">
+      <h2>Our Mission</h2>
+      <img src="imgs/logo2.png" alt="Divider Logo">
+      <p>
+        "To empower children with autism and developmental differences through individualized ABA therapy
+        that builds skills, celebrates strengths, and supports families every step of the way."
+      </p>
+    </div>
+  </div>
+</section>
+
+  <div id="footer"></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Load Navbar
+    fetch("navbar.html")
+      .then(response => response.text())
+      .then(data => document.getElementById("navbar").innerHTML = data);
+
+    // Load Footer
+    fetch("footer.html")
+      .then(response => response.text())
+      .then(data => document.getElementById("footer").innerHTML = data);
+  </script>
+</body>
+</html>
